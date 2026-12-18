@@ -1,0 +1,44 @@
+name: Show alert
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"   # every 5 minutes (GitHub's minimum)
+  workflow_dispatch:         # lets you press "Run workflow" manually
+
+permissions:
+  contents: read
+
+concurrency:
+  group: show-alert
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Restore remembered shows
+        uses: actions/cache/restore@v4
+        with:
+          path: show_state.json
+          key: show-state-${{ github.run_id }}
+          restore-keys: show-state-
+
+      - name: Check for new shows
+        run: python show_alert.py --once
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+
+      - name: Save remembered shows
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: show_state.json
+          key: show-state-${{ github.run_id }}
