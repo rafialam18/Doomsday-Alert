@@ -21,7 +21,7 @@ API_URL = os.environ.get(
     "SHOWS_API_URL",
     "https://api.kichole.com/inventory/api/shows?movieId=644a3bb9-0dca-4b45-87b4-f86c90936dc5",
 )
-FROM_DATE = "2026-12-18"            # alert only for shows on/after this date (YYYY-MM-DD)
+FROM_DATE = "2026-12-21"            # alert only for shows on/after this date (YYYY-MM-DD)
 IGNORE_STATUSES = {"cancelled", "draft", "rejected"}   # shows with these statuses are ignored
 INTERVAL_SECONDS = 90
 MOVIE_NAME = "Avengers: Doomsday"
