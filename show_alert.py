@@ -94,11 +94,12 @@ def run_once(notify, state):
 
 
 def main():
-    cfg = load_json(CONFIG_PATH, None)
-    if not cfg:
-        sys.exit("config.json not found in this folder.")
-    token = os.environ.get("TELEGRAM_BOT_TOKEN") or cfg["telegram"]["bot_token"]
-    chat_id = os.environ.get("TELEGRAM_CHAT_ID") or cfg["telegram"]["chat_id"]
+    cfg = load_json(CONFIG_PATH, None) or {}
+    tg = cfg.get("telegram", {})
+    token = os.environ.get("TELEGRAM_BOT_TOKEN") or tg.get("bot_token")
+    chat_id = os.environ.get("TELEGRAM_CHAT_ID") or tg.get("chat_id")
+    if not token or not chat_id:
+        sys.exit("No Telegram settings: add config.json, or set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID.")
 
     def notify(msg):
         print("NOTIFY:", msg.replace("\n", " | "))
